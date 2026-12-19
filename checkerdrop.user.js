@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CheckerDrop
 // @namespace    https://github.com/Acund-git
-// @version      1.2.2
+// @version      1.3.0
 // @description  Watches Stake's Telegram channel (plus Kick, X and Telegram Web pages you have open) for bonus drop codes, alerts you, and can claim codes from your watched channels in a background tab.
 // @include      /^https:\/\/(www\.)?stake\d*\.(com|bet|games)\//
 // @match        https://kick.com/*
@@ -107,7 +107,10 @@
     if (recent.length) alertUser(recent[0]);
     // Only codes from channels you watch are claimed automatically
     const auto = recent.filter((d) => d.trusted).map((d) => d.code);
-    if (auto.length && autoOn()) GM_setValue('queue', GM_getValue('queue', []).concat(auto));
+    if (auto.length && autoOn()) {
+      GM_setValue('queue', GM_getValue('queue', []).concat(auto));
+      startNextClaim(); // do not wait for the next check
+    }
     render();
   }
 
@@ -189,11 +192,39 @@
   }
 
   /* ---------- Pages you have open (Kick, X, Telegram) ---------- */
+  // Telegram Web (web.telegram.org/k/) shows new posts the moment they are sent.
+  // Posts count as trusted only while one of your watched channels is the open chat.
+  function watchedTelegramChat() {
+    if (location.hostname !== 'web.telegram.org') return '';
+    const m = location.hash.match(/^#@(\w+)/);
+    return (m && getChannels().find((c) => c.toLowerCase() === m[1].toLowerCase())) || '';
+  }
+
+  function scanTelegramPosts(el, channel) {
+    const own = el.closest('.bubble[data-timestamp]');
+    const posts = (own ? [own] : [...el.querySelectorAll('.bubble[data-timestamp]')]).filter((b) => b.closest('.bubbles'));
+    const drops = [];
+    for (const post of posts) {
+      const time = Number(post.dataset.timestamp) * 1000;
+      if (!(time > 0)) continue;
+      const text = post.innerText || post.textContent || '';
+      const links = [...post.querySelectorAll('a[href*="code="]')].map((a) => a.href);
+      const terms = findTerms(text);
+      for (const code of findCodes(text, links, true)) {
+        drops.push(Object.assign({ code, time, source: '@' + channel + ' (live)', trusted: true }, terms));
+      }
+    }
+    if (drops.length) addDrops(drops);
+  }
+
   function scanNode(node) {
     const el = node.nodeType === 1 ? node : node.parentElement;
     if (!el || el === host || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(el.tagName)) return;
-    const text = (el.textContent || '').slice(0, 20000);
-    if (!/code|stake/i.test(text) && !el.querySelector('a[href*="code="]')) return;
+    const channel = watchedTelegramChat();
+    if (channel) return scanTelegramPosts(el, channel);
+    if (!/code|stake/i.test(el.textContent || '') && !el.querySelector('a[href*="code="]')) return;
+    // innerText keeps line breaks, so a code never runs into the next word
+    const text = (el.innerText || el.textContent || '').slice(0, 20000);
     const links = [...el.querySelectorAll('a[href*="code="]')].map((a) => a.href);
     if (el.matches('a[href*="code="]')) links.push(el.href);
     const codes = findCodes(text, links, false);
@@ -214,7 +245,7 @@
     };
     new MutationObserver((changes) => {
       for (const c of changes) c.addedNodes.forEach((n) => queue.add(n));
-      if (queue.size && !timer) timer = setTimeout(flush, 400);
+      if (queue.size && !timer) timer = setTimeout(flush, 100);
     }).observe(document.body, { childList: true, subtree: true });
     scanNode(document.body);
   }
@@ -446,7 +477,7 @@
       deadline = Date.now() + CLAIM_WAIT_SEC * 1000;
       form.button.click();
     };
-    const timer = setInterval(step, 700);
+    const timer = setInterval(step, 200);
   }
 
   /* ---------- Panel ---------- */

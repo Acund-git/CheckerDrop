@@ -10,6 +10,10 @@ A Tampermonkey script that watches Stake's public Telegram channel for bonus dro
 
 Tampermonkey picks up new versions automatically.
 
+## Fastest setup
+
+Open `https://web.telegram.org/k/#@StakeCasino`, log in, and keep that window visible. New posts are then caught as they arrive instead of at the next 10-second check.
+
 ## Good to know
 
 - Only codes from the Telegram channels you watch are claimed automatically. Codes seen on Kick or X are shown with a warning.
