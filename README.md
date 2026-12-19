@@ -1,11 +1,11 @@
 # CheckerDrop
 
-Stake Drop Detector: a Tampermonkey script that watches Stake's public Telegram channel for bonus drop codes, alerts you, and can claim them in a background tab.
+A Tampermonkey script that watches Stake's public Telegram channel for bonus drop codes, alerts you, and can claim them in a background tab.
 
 ## Install
 
 1. Install Tampermonkey in your browser.
-2. Open [this link](https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/stake-drop-detector.user.js) and press **Install**.
+2. Open [this link](https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/checkerdrop.user.js) and press **Install**.
 3. Reload Stake. A "Drops" button appears at the bottom left.
 
 Tampermonkey picks up new versions automatically.

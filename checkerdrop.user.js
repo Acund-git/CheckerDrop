@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Stake Drop Detector
+// @name         CheckerDrop
 // @namespace    https://github.com/Acund-git
-// @version      1.2.1
+// @version      1.2.2
 // @description  Watches Stake's Telegram channel (plus Kick, X and Telegram Web pages you have open) for bonus drop codes, alerts you, and can claim codes from your watched channels in a background tab.
 // @include      /^https:\/\/(www\.)?stake\d*\.(com|bet|games)\//
 // @match        https://kick.com/*
@@ -19,8 +19,8 @@
 // @grant        window.close
 // @connect      t.me
 // @homepageURL  https://github.com/Acund-git/CheckerDrop
-// @updateURL    https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/stake-drop-detector.user.js
-// @downloadURL  https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/stake-drop-detector.user.js
+// @updateURL    https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/checkerdrop.user.js
+// @downloadURL  https://raw.githubusercontent.com/Acund-git/CheckerDrop/main/checkerdrop.user.js
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
@@ -122,7 +122,7 @@
     if (window.trustedTypes && window.trustedTypes.createPolicy) {
       try {
         parseHtml.policy = parseHtml.policy ||
-          window.trustedTypes.createPolicy('stake-drop-detector', { createHTML: (s) => s });
+          window.trustedTypes.createPolicy('checkerdrop', { createHTML: (s) => s });
         html = parseHtml.policy.createHTML(html);
       } catch (e) { /* use the plain string */ }
     }
@@ -535,7 +535,7 @@
       const panel = el('div', 'panel');
       const head = el('div', 'row');
       const mute = GM_getValue('mute', false);
-      head.append(el('div', 'title', 'Drop codes'),
+      head.append(el('div', 'title', 'CheckerDrop'),
         el('button', 'small', autoOn() ? 'Auto-claim on' : 'Auto-claim off', () => { GM_setValue('auto', !autoOn()); render(); }),
         el('button', 'small', mute ? 'Sound off' : 'Sound on', () => { GM_setValue('mute', !mute); render(); }));
       panel.appendChild(head);
